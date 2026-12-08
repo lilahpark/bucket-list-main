@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="개발자용 웹 이력서. 경력, 프로젝트, 기술 스택을 한 페이지에서 확인할 수 있습니다.">
+  <meta name="theme-color" content="#0F1722">
+  <title>개발자 웹 이력서</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind 설정: 다크 모드는 html의 dark 클래스로 전환, 색상과 글꼴을 확장합니다. -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            accent: '#E8704F',
+            ink: { 800: '#151E2B', 900: '#0F1722' },
+          },
+          fontFamily: {
+            display: ['Montserrat', 'Noto Sans KR', 'sans-serif'],
+            sans: ['Noto Sans KR', 'Montserrat', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <!-- 첫 화면 깜빡임(FOUC) 방지: 저장된 값이 'light'가 아니면 기본으로 다크 모드를 적용합니다. -->
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('resume-theme'); } catch (e) {}
+      if (saved !== 'light') document.documentElement.classList.add('dark');
+    })();
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-600 antialiased transition-colors duration-300 dark:bg-ink-900 dark:text-slate-300">
+  <a href="#resume" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-white">본문으로 건너뛰기</a>
+
+  <!-- 내비게이션은 js/main.js가 채웁니다 (sticky) -->
+  <header id="site-header" class="sticky top-0 z-50 border-b border-slate-200 bg-white/80 backdrop-blur dark:border-white/10 dark:bg-ink-900/80"></header>
+
+  <main id="resume">
+    <!-- 섹션은 js/main.js가 data/resume.json을 읽어 채웁니다 -->
+  </main>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

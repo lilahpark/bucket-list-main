@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>계산기</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // 다크 모드를 클래스 기반으로 사용
+    tailwind.config = { darkMode: 'media' };
+  </script>
+</head>
+<body class="min-h-screen flex items-center justify-center bg-slate-100 dark:bg-slate-900 p-4">
+  <main class="w-full max-w-xs rounded-2xl bg-white dark:bg-slate-800 shadow-xl p-4">
+    <!-- 디스플레이 -->
+    <div class="mb-4 rounded-xl bg-slate-900 dark:bg-black px-4 py-3 text-right">
+      <div id="history" class="h-5 text-sm text-slate-400 truncate" aria-hidden="true"></div>
+      <div id="display" class="text-4xl font-semibold text-white truncate" aria-live="polite">0</div>
+    </div>
+
+    <!-- 버튼 영역: data-action / data-value 로 동작을 구분 -->
+    <div id="keys" class="grid grid-cols-4 gap-2 text-xl">
+      <button data-action="clear" class="key bg-rose-500 text-white hover:bg-rose-600">AC</button>
+      <button data-action="backspace" class="key bg-slate-200 dark:bg-slate-700 dark:text-white hover:bg-slate-300 dark:hover:bg-slate-600">⌫</button>
+      <button data-action="percent" class="key bg-slate-200 dark:bg-slate-700 dark:text-white hover:bg-slate-300 dark:hover:bg-slate-600">%</button>
+      <button data-action="operator" data-value="/" class="key bg-amber-500 text-white hover:bg-amber-600">÷</button>
+
+      <button data-action="digit" data-value="7" class="key num">7</button>
+      <button data-action="digit" data-value="8" class="key num">8</button>
+      <button data-action="digit" data-value="9" class="key num">9</button>
+      <button data-action="operator" data-value="*" class="key bg-amber-500 text-white hover:bg-amber-600">×</button>
+
+      <button data-action="digit" data-value="4" class="key num">4</button>
+      <button data-action="digit" data-value="5" class="key num">5</button>
+      <button data-action="digit" data-value="6" class="key num">6</button>
+      <button data-action="operator" data-value="-" class="key bg-amber-500 text-white hover:bg-amber-600">−</button>
+
+      <button data-action="digit" data-value="1" class="key num">1</button>
+      <button data-action="digit" data-value="2" class="key num">2</button>
+      <button data-action="digit" data-value="3" class="key num">3</button>
+      <button data-action="operator" data-value="+" class="key bg-amber-500 text-white hover:bg-amber-600">+</button>
+
+      <button data-action="digit" data-value="0" class="key num col-span-2">0</button>
+      <button data-action="dot" class="key num">.</button>
+      <button data-action="equals" class="key bg-indigo-500 text-white hover:bg-indigo-600">=</button>
+    </div>
+  </main>
+
+  <style type="text/tailwindcss">
+    @layer components {
+      .key { @apply rounded-xl py-4 font-medium transition active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400; }
+      .num { @apply bg-slate-100 dark:bg-slate-700 dark:text-white hover:bg-slate-200 dark:hover:bg-slate-600; }
+    }
+  </style>
+
+  <script>
+    // ===== 상태 =====
+    const state = {
+      current: '0',      // 지금 입력 중인 숫자(문자열)
+      previous: null,    // 연산자 누르기 전에 입력한 숫자(문자열)
+      operator: null,    // '+', '-', '*', '/'
+      justEvaluated: false, // 방금 = 을 눌렀는지 (다음 숫자 입력 시 새로 시작)
+      error: false,
+    };
+
+    const displayEl = document.getElementById('display');
+    const historyEl = document.getElementById('history');
+    const OP_SYMBOL = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+
+    // ===== 계산 로직 =====
+    /**
+     * 두 숫자와 연산자로 결과를 계산합니다.
+     * @param {number} a - 왼쪽 피연산자
+     * @param {number} b - 오른쪽 피연산자
+     * @param {string} op - '+', '-', '*', '/' 중 하나
+     * @returns {number|null} 계산 결과. 계산할 수 없으면 null (화면에 '오류' 표시)
+     */
+    function calculate(a, b, op) {
+      // TODO(human): 네 가지 연산을 구현하세요.
+      // - 0으로 나누기는 어떻게 처리할지 정하세요. (null 반환 → 화면에 '오류' 표시)
+      // - 0.1 + 0.2 = 0.30000000000000004 같은 부동소수점 오차도 고민해 보세요.
+      return b;
+    }
+
+    // ===== 입력 처리 =====
+    function inputDigit(d) {
+      if (state.error) resetAll();
+      if (state.justEvaluated) {
+        state.current = '0';
+        state.justEvaluated = false;
+      }
+      // 너무 긴 숫자 입력 방지
+      if (state.current.replace(/[-.]/g, '').length >= 12) return;
+      state.current = state.current === '0' ? d : state.current + d;
+    }
+
+    function inputDot() {
+      if (state.error) resetAll();
+      if (state.justEvaluated) {
+        state.current = '0';
+        state.justEvaluated = false;
+      }
+      if (!state.current.includes('.')) state.current += '.';
+    }
+
+    function chooseOperator(op) {
+      if (state.error) return;
+      // 연산자가 이미 있고 새 숫자를 입력했다면 먼저 계산 (연속 계산)
+      if (state.operator && !state.justEvaluated && state.previous !== null) {
+        if (!evaluate()) return;
+      }
+      state.previous = state.current;
+      state.operator = op;
+      state.justEvaluated = true; // 다음 숫자 입력 시 current 를 새로 시작
+    }
+
+    // 계산 실행. 성공하면 true
+    function evaluate() {
+      if (!state.operator || state.previous === null) return false;
+      const result = calculate(Number(state.previous), Number(state.current), state.operator);
+      if (result === null || !Number.isFinite(result)) {
+        state.error = true;
+        state.current = '오류';
+        state.previous = null;
+        state.operator = null;
+        return false;
+      }
+      state.current = String(result);
+      state.previous = null;
+      state.operator = null;
+      state.justEvaluated = true;
+      return true;
+    }
+
+    function equals() {
+      if (state.error) return;
+      const expr = state.operator
+        ? `${state.previous} ${OP_SYMBOL[state.operator]} ${state.current} =`
+        : '';
+      if (evaluate()) historyEl.textContent = expr;
+    }
+
+    function percent() {
+      if (state.error) return;
+      state.current = String(Number(state.current) / 100);
+    }
+
+    function backspace() {
+      if (state.error || state.justEvaluated) return;
+      state.current = state.current.length > 1 ? state.current.slice(0, -1) : '0';
+    }
+
+    function resetAll() {
+      state.current = '0';
+      state.previous = null;
+      state.operator = null;
+      state.justEvaluated = false;
+      state.error = false;
+      historyEl.textContent = '';
+    }
+
+    // ===== 화면 갱신 (textContent 만 사용) =====
+    function render() {
+      displayEl.textContent = state.current;
+      if (state.operator) {
+        historyEl.textContent = `${state.previous} ${OP_SYMBOL[state.operator]}`;
+      }
+    }
+
+    // ===== 이벤트: 버튼 클릭 (이벤트 위임) =====
+    document.getElementById('keys').addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const { action, value } = btn.dataset;
+      handleAction(action, value);
+    });
+
+    function handleAction(action, value) {
+      switch (action) {
+        case 'digit': inputDigit(value); break;
+        case 'dot': inputDot(); break;
+        case 'operator': chooseOperator(value); break;
+        case 'equals': equals(); break;
+        case 'percent': percent(); break;
+        case 'backspace': backspace(); break;
+        case 'clear': resetAll(); break;
+      }
+      render();
+    }
+
+    // ===== 이벤트: 키보드 입력 =====
+    document.addEventListener('keydown', (e) => {
+      if (/^[0-9]$/.test(e.key)) handleAction('digit', e.key);
+      else if (e.key === '.') handleAction('dot');
+      else if ('+-*/'.includes(e.key)) handleAction('operator', e.key);
+      else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); handleAction('equals'); }
+      else if (e.key === 'Backspace') handleAction('backspace');
+      else if (e.key === 'Escape') handleAction('clear');
+      else if (e.key === '%') handleAction('percent');
+    });
+
+    render();
+  </script>
+</body>
+</html>
